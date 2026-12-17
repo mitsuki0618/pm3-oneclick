@@ -1,0 +1,48 @@
+PM3 一键工具（Proxmark3 Easy 中文 GUI）使用说明
+================================================
+
+启动：双击本文件夹里的「start.bat」
+（也可以命令行：python pm3_tool.pyw；加 --data 参数直接打开「卡数据」页）
+
+首次启动会先找 Proxmark Studio 的 proxmark-studio.exe；找不到会弹出文件框让你选
+一次，选完记到 config.json 里。确认工具会自动用调试模式启动 Proxmark Studio 并连上
+COM 口（默认 COM8，可在界面右上角下拉框改）。
+
+窗口分两页：「操作台」和「卡数据」。
+
+【操作台】
+  ① 一键读卡 + 破解   把门禁卡/水卡/校园卡贴在 PM3 天线上，点它。
+                      工具会自动跑 hf mf autopwn（破解 MIFARE Classic 密钥
+                      并读出全部扇区），完成后 Dump 文件出现在列表里。
+                      若个别扇区没权限读，会提示「部分完成」，已读到的数据照样保存。
+  卡信息              读当前卡的型号、UID、Magic capabilities、PRNG（hf mf info）
+  全频扫描            扫一遍常见标签类型（hf search）
+  读 UID / 密码区自检  检查卡的 MAD 厂家信息（hf mf mad）
+  ② 一键写卡          先在左边的 Dump 列表里选好文件，再点它。
+                      默认自动依次尝试：cload(gen1a) → cload --gdm → restore(CUID/gen2)，
+                      逐块检查 ( ok )/( fail )，失败自动重试 3 次，并提示成功/部分完成/失败；
+                      勾选「回写模式(restore)」则是直接用 hf mf restore，用于原卡或同 UID 卡。
+  查看数据            在列表里选中一个 Dump，点它（或双击）跳到「卡数据」页。
+  自定义命令          和 pm3 命令行一样的语法，比如：
+                      hf mf fchk * d      hf mf dump         hf mf nested
+                      hf 14a info         lf search          hw status
+
+【卡数据】（像手机 MIFARE Classic Tool 的转储编辑器）
+  顶部下拉框选择要看的 Dump，下面按扇区列出 16 个块，每块 16 字节：
+    紫色  = UID 和厂家信息（扇区 0 第 0 块）
+    黄色  = 值块（钱包数据）
+    绿色  = 密钥 A / 密钥 B（每个扇区最后一块的前 6 字节和后 6 字节）
+    橙色  = 访问控制位（最后一块中间 4 字节）
+    行首灰色两位 = 块号（十六进制，可以直接拿去 hf mf rdbl / wrbl 用）
+
+Dump 文件保存在：
+  %APPDATA%\com.rfidresearchgroup.proxmarkstudio\
+  （同时还有 -dump.json（带扇区说明）和 -key.bin）
+（点「打开文件夹」可直接打开；「刷新」重新读列表）
+
+注意：
+  1. 如果换了 Proxmark Studio 的安装位置，改一下 config.json 里的 exe 路径即可
+     （或者把它放到本工具同目录）。
+  2. 写卡前确认目标卡是空白卡/魔术卡，写错了不负责恢复；
+     不要在写卡过程中拔出设备。
+  3. 只操作你自己的卡。
