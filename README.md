@@ -110,4 +110,4 @@ PM3 一键工具 (Python/Tkinter)  ──WebView2 CDP 调试端口──▶  Pro
 
 ## 协议
 
-[MITNC-1.1](LICENSE)（MIT + No Capture License）
+[MITNC-1.0](LICENSE)（MIT + NO CLAUDE License）
